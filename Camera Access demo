@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Form - Educational Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .camera-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .modal-content p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-allow {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .btn-allow:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-deny {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-deny:hover {
+            background-color: #da190b;
+        }
+        
+        /* Form Styles */
+        .form-hidden {
+            display: none;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #5568d3;
+        }
+        
+        /* Warning Box */
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .warning-box p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .warning-box ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .warning-box li {
+            color: #856404;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Camera Permission Modal -->
+    <div id="cameraModal" class="modal">
+        <div class="modal-content">
+            <div class="camera-icon">📷</div>
+            <h2>Allow Camera Access?</h2>
+            <p>feedback-form.com wants to access your camera</p>
+            <div class="modal-buttons">
+                <button class="btn btn-deny" onclick="denyCamera()">Deny</button>
+                <button class="btn btn-allow" onclick="allowCamera()">Allow</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📋 Feedback Form</h1>
+            <p>We value your feedback!</p>
+        </div>
+        
+        <!-- Feedback Form (initially hidden) -->
+        <form id="feedbackForm" class="form-hidden">
+            <div class="form-group">
+                <label for="name">Your Name *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="rating">How would you rate your experience? *</label>
+                <select id="rating" name="rating" required>
+                    <option value="">Select rating</option>
+                    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ Good</option>
+                    <option value="3">⭐⭐⭐ Average</option>
+                    <option value="2">⭐⭐ Poor</option>
+                    <option value="1">⭐ Very Poor</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="feedback">Your Feedback *</label>
+                <textarea id="feedback" name="feedback" required></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn">Submit Feedback</button>
+        </form>
+        
+        <!-- Educational Warning Box -->
+        <div id="warningBox" class="warning-box">
+            <h3>⚠️ Educational Demo Alert</h3>
+            <p><strong>You just experienced an unnecessary permission request!</strong></p>
+            <p>This simple feedback form has absolutely NO need for camera access, yet it asked for it. Here's why this is concerning:</p>
+            <ul>
+                <li><strong>Privacy Risk:</strong> Websites can capture photos/videos without your knowledge</li>
+                <li><strong>Data Harvesting:</strong> Your images could be used for facial recognition or sold</li>
+                <li><strong>Security Breach:</strong> Malicious sites can spy on you through your camera</li>
+                <li><strong>No Real Purpose:</strong> A text-based form doesn't need camera access</li>
+            </ul>
+            <p><strong>Always ask: "Does this website REALLY need this permission?"</strong></p>
+        </div>
+    </div>
+    
+    <script>
+        // Show camera modal on page load
+        window.onload = function() {
+            document.getElementById('cameraModal').style.display = 'block';
+        };
+        
+        function allowCamera() {
+            // Close modal
+            document.getElementById('cameraModal').style.display = 'none';
+            
+            // Show form
+            document.getElementById('feedbackForm').classList.remove('form-hidden');
+            
+            // Show warning box to educate user
+            document.getElementById('warningBox').style.display = 'block';
+            
+            // Attempt to access camera (for educational demonstration)
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function(stream) {
+                    // Stop the stream immediately - we don't actually use it
+                    stream.getTracks().forEach(track => track.stop());
+                    console.log("Camera access granted (but not used - this is educational only)");
+                })
+                .catch(function(err) {
+                    console.log("Camera access was blocked by browser: " + err);
+                });
+        }
+        
+        function denyCamera() {
+            // Close modal
+            document.getElementById('cameraModal').style.display = 'none';
+            
+            // Show form anyway
+            document.getElementById('feedbackForm').classList.remove('form-hidden');
+            
+            // Show a different message
+            const warningBox = document.getElementById('warningBox');
+            warningBox.style.display = 'block';
+            warningBox.style.backgroundColor = '#d4edda';
+            warningBox.style.borderColor = '#28a745';
+            warningBox.innerHTML = `
+                <h3 style="color: #155724;">✅ Good Decision!</h3>
+                <p style="color: #155724;"><strong>You protected your privacy!</strong></p>
+                <p style="color: #155724;">Notice that the form works perfectly fine without camera access. This demonstrates that the permission request was completely unnecessary.</p>
+                <p style="color: #155724;"><strong>Always deny permissions that don't make sense for the website's function.</strong></p>
+            `;
+        }
+        
+        // Handle form submission
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your feedback!\n\n(This is an educational demo - no data is actually collected)');
+        });
+    </script>
+</body>
+</html>
